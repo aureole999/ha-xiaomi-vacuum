@@ -1,0 +1,428 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "选择小米云服务器区域",
+                "description": "请选择你的小米账号注册所在的区域。欧洲和英国使用德国（DE）服务器。选错区域会找不到扫地机。",
+                "data": {
+                    "cloud_country": "区域"
+                },
+                "data_description": {
+                    "cloud_country": "托管你账号的米家云服务器。"
+                }
+            },
+            "qr": {
+                "title": "用手机相机扫描二维码",
+                "description": "![QR]({qr_image})\n\n**不要用米家 App 扫这个码，它识别不了。** 用手机自带的相机（或任意二维码扫描 App）对准二维码并打开链接，会跳转到小米登录页面。如果二维码看不清，可以放大浏览器页面。在手机上登录完成后，此对话框会自动进入下一步。"
+            },
+            "qr_failed": {
+                "title": "二维码未及时扫描",
+                "description": "二维码在扫描前已过期。提交以生成新的二维码。"
+            },
+            "reauth_confirm": {
+                "title": "重新连接小米云",
+                "description": "小米云会话已过期，清扫地图已停止更新。提交后会显示新的二维码供重新登录，在此期间扫地机及其他实体仍可正常使用。"
+            },
+            "reconfigure": {
+                "title": "更改小米云服务器区域",
+                "description": "请选择你的小米账号注册所在的区域。会沿用当前的云会话，无需重新扫码。区域选错会找不到扫地机。",
+                "data": {
+                    "cloud_country": "区域"
+                },
+                "data_description": {
+                    "cloud_country": "托管你账号的米家云服务器。"
+                }
+            },
+            "discover": {
+                "title": "选择你的扫地机",
+                "description": "你的账号里有多台扫地机，请选择要添加的一台。",
+                "data": {
+                    "device": "扫地机"
+                }
+            }
+        },
+        "progress": {
+            "waiting_for_scan": "![QR]({qr_image})\n\n**不要用米家 App 扫这个码，它识别不了。** 用手机自带的相机（或任意二维码扫描 App）对准二维码并打开链接，会跳转到小米登录页面。如果二维码看不清，可以放大浏览器页面。在手机上登录完成后，此对话框会自动进入下一步。"
+        },
+        "error": {
+            "qr_not_scanned": "二维码未及时扫描，已显示新的二维码，请重试。"
+        },
+        "abort": {
+            "already_configured": "这台扫地机已经配置过了。",
+            "no_vacuum_found": "这个小米账号里没有找到扫地机。请确认它已在米家 App 中配对，然后重试。",
+            "no_vacuum_in_account": "这个小米账号里有设备，但没有受支持的扫地机。小米云区域必须与你米家账号使用的区域一致：请重新配置并选择正确的区域，或在米家 App 中把扫地机绑定到这个账号。",
+            "cloud_list_failed": "无法获取小米账号中的设备列表，请稍后重试。",
+            "no_local_ip": "小米云没有返回这台扫地机的局域网 IP。请确认它在线，并与 Home Assistant 连接在同一个 Wi-Fi 网络。",
+            "local_unreachable": "在云端找到了扫地机，但 Home Assistant 无法在局域网内连接到它。请确认它在同一网络中且在线。",
+            "local_probe_failed": "本地连接检测意外失败，请查看日志。",
+            "reauth_successful": "小米云会话已刷新，清扫地图将重新开始更新。",
+            "reauth_failed": "无法刷新小米云会话，请重试。",
+            "reconfigure_successful": "区域已更新，扫地机现在使用所选的小米云服务器。",
+            "unique_id_mismatch": "在该区域找到的扫地机与此条目不是同一台设备，区域未更改。"
+        }
+    },
+    "selector": {
+        "cloud_country": {
+            "options": {
+                "de": "欧洲 / 英国",
+                "us": "美国",
+                "cn": "中国大陆",
+                "ru": "俄罗斯",
+                "sg": "新加坡",
+                "i2": "印度",
+                "tw": "台湾"
+            }
+        }
+    },
+    "issues": {
+        "cannot_connect": {
+            "title": "无法连接 {name}",
+            "description": "Home Assistant 无法连接位于 {host} 的扫地机。机器人可能已关机或断开了网络。在它重新连上之前，其实体会显示为不可用，地图会保留最后一次的图像。扫地机恢复在线后，此问题会自动消除。"
+        },
+        "unsupported_model": {
+            "title": "{name} 是不受支持的型号",
+            "description": "这台扫地机报告的型号是 `{model}`，本集成还不认识它。已回退到一份尽力匹配的规格，基本的本地控制仍可使用，但部分实体（状态、故障、功能）可能不正确或缺失。如需支持，请提交[型号支持请求]({request_url})，型号已自动填好。"
+        }
+    },
+    "entity": {
+        "vacuum": {
+            "xiaomi_vacuum": {
+                "state_attributes": {
+                    "fan_speed": {
+                        "state": {
+                            "silent": "安静",
+                            "basic": "标准",
+                            "strong": "强力",
+                            "full_speed": "超强"
+                        }
+                    }
+                }
+            }
+        },
+        "sensor": {
+            "status": {
+                "name": "状态",
+                "state": {
+                    "idle": "空闲",
+                    "charging": "充电中",
+                    "break_charging": "充电后继续清扫",
+                    "sweeping": "清扫中",
+                    "paused": "已暂停",
+                    "go_charging": "回充中",
+                    "go_wash": "清洗拖布中",
+                    "remote": "遥控中",
+                    "charged": "已充满",
+                    "building_map": "建图中",
+                    "updating": "升级中",
+                    "multi_task_station_working": "基站工作中（多任务）",
+                    "multi_task_recharge": "回充中（多任务）",
+                    "station_working": "基站工作中",
+                    "error": "故障",
+                    "sweeping_and_mopping": "扫拖中",
+                    "mopping": "拖地中",
+                    "mapping_pause": "建图已暂停",
+                    "go_charge_break": "回充中（充电后继续）",
+                    "wash_break": "清扫中途回基站",
+                    "go_charge_building_map": "建图后回充",
+                    "station_assisting_cleaning": "基站辅助清洗中",
+                    "station_assisting_cleaned": "基站辅助清洗完成",
+                    "go_charge_in_station_assisting_cleaning": "回基站清洗",
+                    "drying": "烘干拖布中",
+                    "dust_collecting": "集尘中",
+                    "water_inspecting": "水路检测中",
+                    "washing_paused": "拖布清洗已暂停"
+                }
+            },
+            "error": {
+                "name": "故障"
+            },
+            "error_code": {
+                "name": "故障码"
+            },
+            "mop_life": {
+                "name": "拖布剩余寿命"
+            },
+            "side_brush_life": {
+                "name": "边刷剩余寿命"
+            },
+            "filter_life": {
+                "name": "滤网剩余寿命"
+            },
+            "main_brush_life": {
+                "name": "主刷剩余寿命"
+            },
+            "main_brush_time_left": {
+                "name": "主刷剩余时间"
+            },
+            "side_brush_time_left": {
+                "name": "边刷剩余时间"
+            },
+            "filter_time_left": {
+                "name": "滤网剩余时间"
+            },
+            "mop_time_left": {
+                "name": "拖布剩余时间"
+            },
+            "drying_time_left": {
+                "name": "烘干剩余时间"
+            },
+            "total_clean_time": {
+                "name": "累计清扫时间"
+            },
+            "total_clean_count": {
+                "name": "累计清扫次数"
+            },
+            "total_clean_area": {
+                "name": "累计清扫面积"
+            }
+        },
+        "button": {
+            "dust_arrest": {
+                "name": "集尘"
+            },
+            "start_mop_wash": {
+                "name": "清洗拖布"
+            },
+            "stop_mop_wash": {
+                "name": "停止清洗拖布"
+            },
+            "start_dry": {
+                "name": "烘干拖布"
+            },
+            "stop_dry": {
+                "name": "停止烘干拖布"
+            },
+            "reset_main_brush": {
+                "name": "重置主刷"
+            },
+            "reset_side_brush": {
+                "name": "重置边刷"
+            },
+            "reset_filter": {
+                "name": "重置滤网"
+            },
+            "reset_mop": {
+                "name": "重置拖布"
+            }
+        },
+        "binary_sensor": {
+            "cleaning": {
+                "name": "清扫任务进行中"
+            },
+            "mop_pad": {
+                "name": "拖布"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "地图"
+            }
+        },
+        "select": {
+            "sweep_mop_type": {
+                "name": "清洁模式",
+                "state": {
+                    "sweep": "仅扫地",
+                    "mop": "仅拖地",
+                    "sweep_mop": "扫拖同步",
+                    "sweep_before_mopping": "先扫后拖"
+                }
+            },
+            "clean_times": {
+                "name": "清扫次数",
+                "state": {
+                    "one_time": "1 次",
+                    "two_times": "2 次",
+                    "three_times": "3 次"
+                }
+            },
+            "mop_water_level": {
+                "name": "拖地水量",
+                "state": {
+                    "off": "关闭",
+                    "level_1": "1 档",
+                    "level_2": "2 档",
+                    "level_3": "3 档"
+                }
+            },
+            "sweep_route": {
+                "name": "清扫路径",
+                "state": {
+                    "quick": "快速",
+                    "daily": "标准",
+                    "careful": "深度"
+                }
+            },
+            "obstacle_avoidance_strategy": {
+                "name": "避障策略",
+                "state": {
+                    "less_collisions": "少碰撞",
+                    "high_coverage": "高覆盖"
+                }
+            },
+            "mop_wash_frequency": {
+                "name": "回洗拖布频率",
+                "state": {
+                    "by_room": "每个房间",
+                    "by_area": "按面积",
+                    "by_time": "按时间"
+                }
+            },
+            "mop_wash_area_interval": {
+                "name": "回洗面积间隔",
+                "state": {
+                    "five_square_meters": "5 m²",
+                    "eight_square_meters": "8 m²",
+                    "ten_square_meters": "10 m²",
+                    "fifteen_square_meters": "15 m²",
+                    "twenty_square_meters": "20 m²",
+                    "twenty_five_square_meters": "25 m²"
+                }
+            },
+            "mop_drying_time": {
+                "name": "烘干时长",
+                "state": {
+                    "2_hours": "2 小时",
+                    "3_hours": "3 小时",
+                    "4_hours": "4 小时"
+                }
+            },
+            "mop_wash_water_mode": {
+                "name": "洗拖布水量",
+                "state": {
+                    "deep": "深度",
+                    "daily": "日常",
+                    "save_water": "节水"
+                }
+            },
+            "mop_wash_temperature": {
+                "name": "洗拖布水温",
+                "state": {
+                    "normal": "常温",
+                    "warm": "温水",
+                    "hot": "热水",
+                    "smart": "智能"
+                }
+            },
+            "dust_collection_frequency": {
+                "name": "集尘频率",
+                "state": {
+                    "once": "每次任务",
+                    "twice": "每 2 次任务",
+                    "three_times": "每 3 次任务"
+                }
+            },
+            "carpet_cleaning_method": {
+                "name": "地毯清洁偏好",
+                "state": {
+                    "adaptive": "自适应",
+                    "avoid": "避开",
+                    "ignore": "忽略",
+                    "cross": "越过"
+                }
+            }
+        },
+        "switch": {
+            "child_lock": {
+                "name": "童锁"
+            },
+            "carpet_boost": {
+                "name": "地毯增压"
+            },
+            "resume_after_charge": {
+                "name": "断点续扫"
+            },
+            "do_not_disturb": {
+                "name": "勿扰模式"
+            },
+            "mop_wash": {
+                "name": "自动回洗拖布"
+            },
+            "auto_dust_collection": {
+                "name": "自动集尘"
+            },
+            "auto_mop_drying": {
+                "name": "自动烘干拖布"
+            }
+        },
+        "number": {
+            "volume": {
+                "name": "音量"
+            },
+            "mop_wash_time_interval": {
+                "name": "回洗时间间隔"
+            }
+        }
+    },
+    "exceptions": {
+        "mop_mode_requires_pad": {
+            "message": "无法选择拖地模式：未检测到拖布。请给扫地机装上拖布后重试。"
+        },
+        "unknown_send_command": {
+            "message": "未知命令 {command}。可用的命令：{valid_commands}。"
+        },
+        "send_command_params_unsupported": {
+            "message": "命令 {command} 不接受参数。"
+        },
+        "zone_cleaning_unsupported": {
+            "message": "{model} 不支持划区清扫。"
+        },
+        "zone_repeats_unsupported": {
+            "message": "不支持的清扫次数 {repeats}。可用的值：{valid_repeats}。"
+        },
+        "zone_empty": {
+            "message": "每个区域的宽度和高度都不能为零。"
+        },
+        "custom_cleaning_unsupported": {
+            "message": "{model} 不支持自定义清扫。"
+        },
+        "custom_cleaning_not_found": {
+            "message": "没有名为 {name} 的自定义清扫。可用的有：{available}。"
+        },
+        "fault_history_cloud_unavailable": {
+            "message": "未连接小米云。请先连接云端再读取故障历史。"
+        },
+        "fault_history_session_expired": {
+            "message": "小米云会话已过期。请重新连接后再读取故障历史。"
+        },
+        "fault_history_read_failed": {
+            "message": "无法从小米云读取故障历史。"
+        },
+        "fault_history_unsupported": {
+            "message": "{model} 不支持故障历史。"
+        }
+    },
+    "services": {
+        "clean_zone": {
+            "name": "划区清扫",
+            "description": "清扫在扫地机地图坐标中画出的一个或多个矩形区域。",
+            "fields": {
+                "zones": {
+                    "name": "区域",
+                    "description": "矩形列表，每个矩形用两个对角点 [x1, y1, x2, y2] 表示，单位为扫地机地图中的毫米，与地图图像校准点使用的坐标一致。"
+                },
+                "repeats": {
+                    "name": "清扫次数",
+                    "description": "每个区域清扫的次数。会同时更新清扫次数设置；不填时沿用当前设置。"
+                }
+            }
+        },
+        "start_custom_cleaning": {
+            "name": "开始自定义清扫",
+            "description": "启动在米家 App 中保存的自定义清扫，使用其中保存的房间或区域以及设置。",
+            "fields": {
+                "name": {
+                    "name": "名称",
+                    "description": "自定义清扫在米家 App 中显示的名称，不区分大小写。"
+                }
+            }
+        },
+        "refresh_fault_history": {
+            "name": "刷新故障历史",
+            "description": "从小米云读取最近最多 50 条设备故障事件，不会把通知标记为已读。事件在动作响应中返回。需要已连接云端。"
+        }
+    },
+    "common": {
+        "unnamed_room": "房间 {id}"
+    }
+}
