@@ -69,8 +69,9 @@ To add it yourself, see [ADDING_A_MODEL.md](ADDING_A_MODEL.md).
 5. Published by the S40 Pro and S40C at the same place as on the X20 Max, but
    not yet confirmed on either vacuum.
 6. The 6 Max publishes the X20 Max layout at the same addresses, so it reuses
-   the X20 Max's verified flows. The map, room, zone and custom cleaning are
-   not yet confirmed on a physical 6 Max. The fault history is off until its cloud
+   the X20 Max's verified flows. A physical 6 Max honours the room sweep
+   action; the map, cleaning by Home Assistant area, zone and custom cleaning
+   are not yet confirmed on one. The fault history is off until its cloud
    message feed is observed.
 
 ## Features

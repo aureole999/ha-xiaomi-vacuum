@@ -22,6 +22,11 @@ so the dock actions and settings are kept. It differs from the X20 Max in:
   (``{"room_attrs": [{"id": 4, "room_name": "...", ...}, ...]}``), as a
   physical unit published it
 
+A physical unit honoured the direct room sweep on 30 November 2026: invoking
+2/16 with the room id ``"4"`` on 2/15 started a room clean, the clean type
+(2/5) switched to room cleaning and the current cleaning config (2/40)
+reported ``{"rooms": [4], ...}``.
+
 The spec also publishes the drying time left (2/90), a roller brush (SIID 24)
 and detergent, dust bag and hot-water settings the X20 Max spec does not wire.
 They are left out until a feature adds them, and the fault history waits for
