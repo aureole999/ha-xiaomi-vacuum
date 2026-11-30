@@ -348,7 +348,7 @@ class XiaomiVacuum(XiaomiVacuumEntity, StateVacuumEntity):
         self._schedule_refresh()
 
 
-# Column/key aliases for room id and name across both payload shapes
+# Column/key aliases for room id and name across the payload shapes
 # (object-array on the X20 Max, table/matrix on the S20+). Keys are matched
 # verbatim against object-array dicts; for the table format the header row is
 # case-folded first, so lowercase spellings cover both original and folded forms.
@@ -360,13 +360,15 @@ def _parse_segments(raw: str | None) -> list[Segment]:
     """
     Parse `room-information` (string) into Segment objects.
 
-    Two payload shapes are supported:
+    Three payload shapes are supported:
 
     * object array (X20 Max) — ``{"rooms": [{"id": 10, "name": "..."}]}`` or a
       bare list of such dicts;
     * table/matrix (S20+) — ``{"version": 2, "room_attrs": [[header...],
       [row...], ...]}`` where the first row names the columns (``id``,
-      ``room_name``, …) and the rest are positional values.
+      ``room_name``, …) and the rest are positional values;
+    * object list under ``room_attrs`` (6 Max) — ``{"room_attrs": [{"id": 4,
+      "room_name": "...", ...}, ...]}``.
     """
     if not raw:
         return []
@@ -380,9 +382,15 @@ def _parse_segments(raw: str | None) -> list[Segment]:
     if isinstance(data, list):
         rooms = [r for r in data if isinstance(r, dict)]
     elif isinstance(data, dict):
-        if isinstance(data.get("room_attrs"), list):
+        room_attrs = data.get("room_attrs")
+        if isinstance(room_attrs, list) and any(
+            isinstance(row, dict) for row in room_attrs
+        ):
+            # 6 Max-style object list: one dict per room under room_attrs.
+            rooms = [r for r in room_attrs if isinstance(r, dict)]
+        elif isinstance(room_attrs, list):
             # S20+-style matrix payload: first row is the header, rest are rows.
-            rooms = _rows_to_attrs(data["room_attrs"])
+            rooms = _rows_to_attrs(room_attrs)
         else:
             for key in ("rooms", "list", "data"):
                 value = data.get(key)

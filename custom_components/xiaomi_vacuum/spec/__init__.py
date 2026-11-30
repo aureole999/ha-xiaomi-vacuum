@@ -3,7 +3,8 @@ Per-model MIoT spec for the supported Xiaomi vacuums.
 
 Each :class:`ModelSpec` bundles everything that differs between the supported
 models (currently the X20 Max ``d109gl``, the S20+ ``b108gl``, the S40 Pro
-``ov71gl``, the S40C ``e101gb`` and the Dreame-built X20+ ``c102gl``): the
+``ov71gl``, the S40C ``e101gb``, the 6 Max ``pv11gl`` and the Dreame-built
+X20+ ``c102gl``): the
 SIID/PIID property mapping, the SIID/AIID action mapping, the status-code
 table, the enumerations exposed as selects and the room-cleaning, fault and
 map formats. Which entities and ``send_command`` names a model gets is derived
@@ -38,6 +39,7 @@ from .model_spec import (
 )
 from .ov71gl import OV71GL
 from .property import Property
+from .pv11gl import PV11GL
 from .registry import DEFAULT_MODEL, MODELS, SUPPORTED_MODELS, get_spec
 from .room_cleaning import (
     ConfigThenCustomSweep,
@@ -60,6 +62,7 @@ __all__ = [
     "MAPPING_FIELDS",
     "MODELS",
     "OV71GL",
+    "PV11GL",
     "STATUS_MEANINGS",
     "SUPPORTED_MODELS",
     "CleaningJobSignal",

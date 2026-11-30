@@ -184,6 +184,22 @@ _SAMPLE_STATE_C102: dict[str, Any] = {
     "volume": 75,
 }
 
+#: Parsed state for the 6 Max. Same property layout as the X20 Max; the room
+#: information is the ``room_attrs`` object list a physical unit published
+#: (fields trimmed to the ones the integration reads), status 24 is a code only
+#: this model has over the X20 Max, and the mop status is a real bool.
+_SAMPLE_STATE_PV11: dict[str, Any] = {
+    **SAMPLE_STATE,
+    "status": 24,
+    "sweep_mop_type": 3,
+    "room_information": (
+        '{"room_attrs":[{"id":4,"room_name":"客厅","fan_level":2,'
+        '"water_level":1,"clean_mode":3,"clean_times":1,"on":true},'
+        '{"id":5,"room_name":"玄关","fan_level":2,"water_level":1,'
+        '"clean_mode":3,"clean_times":1,"on":true}]}'
+    ),
+}
+
 #: One entry per supported model: the parsed state its mocked device publishes
 #: and the identity of its config entry. Adding a model adds one entry here; the
 #: contract tests run against every entry and fail when a model has none.
@@ -217,6 +233,12 @@ MODEL_FIXTURES: dict[str, dict[str, Any]] = {
         "host": "192.168.1.53",
         "name": "X20 Plus",
         "state": _SAMPLE_STATE_C102,
+    },
+    "xiaomi.vacuum.pv11gl": {
+        "mac": "AA:BB:CC:DD:EE:05",
+        "host": "192.168.1.55",
+        "name": "6 Max",
+        "state": _SAMPLE_STATE_PV11,
     },
 }
 
