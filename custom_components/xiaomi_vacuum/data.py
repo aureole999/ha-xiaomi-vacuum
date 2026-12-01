@@ -122,6 +122,17 @@ class MapRoom(TypedDict):
     name: str
 
 
+type Outline = list[list[int]]
+"""A closed right-angled polygon as ``[x, y]`` device millimetres, unrepeated end."""
+
+
+class MapRoomOutline(TypedDict):
+    """Every separate piece of one room on the map grid, largest first."""
+
+    id: str
+    outlines: list[Outline]
+
+
 class RenderedMap(TypedDict):
     """One rendered map: the PNG, the calibration its render used, its rooms."""
 
@@ -131,6 +142,8 @@ class RenderedMap(TypedDict):
     # Named rooms carried by the map itself (Dreame format); the Xiaomi models
     # publish theirs in a property instead, so their maps carry none.
     rooms: NotRequired[list[MapRoom]]
+    # Traced from the grid on every render, for every map format.
+    room_outlines: NotRequired[list[MapRoomOutline]]
 
 
 class CloudSessionTokens(TypedDict):

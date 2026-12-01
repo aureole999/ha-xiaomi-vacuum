@@ -7,8 +7,8 @@ from homeassistant.components.vacuum.const import VacuumActivity
 from xiaomi_vacuum_sdk import ActionAddress
 
 from custom_components.xiaomi_vacuum.const import DOMAIN
+from custom_components.xiaomi_vacuum.room_information import parse_room_information
 from custom_components.xiaomi_vacuum.spec import D109GL
-from custom_components.xiaomi_vacuum.vacuum.cleaner import _parse_segments
 
 
 @pytest.mark.parametrize(
@@ -233,36 +233,36 @@ async def test_vacuum_set_fan_speed(hass, setup_integration, mock_miot_device):
 
 
 async def test_parse_segments_with_rooms_dict(sample_room_info):
-    segs = _parse_segments(sample_room_info)
+    segs = parse_room_information(sample_room_info)
     assert len(segs) == 2
     assert {s.id for s in segs} == {"10", "28"}
 
 
 def test_parse_segments_empty_returns_empty():
-    assert _parse_segments(None) == []
-    assert _parse_segments("") == []
+    assert parse_room_information(None) == []
+    assert parse_room_information("") == []
 
 
 def test_parse_segments_invalid_json_returns_empty():
-    assert _parse_segments("not json") == []
+    assert parse_room_information("not json") == []
 
 
 def test_parse_segments_list_payload():
     raw = json.dumps([{"id": 1, "name": "A"}, {"id": 2, "name": "B"}])
-    segs = _parse_segments(raw)
+    segs = parse_room_information(raw)
     assert len(segs) == 2
 
 
 def test_parse_segments_skips_entries_missing_id_or_name():
     raw = json.dumps([{"id": 1}, {"name": "x"}, {"id": 3, "name": "C"}])
-    segs = _parse_segments(raw)
+    segs = parse_room_information(raw)
     assert len(segs) == 1
     assert segs[0].id == "3"
 
 
 def test_parse_segments_alt_key_names():
     raw = json.dumps([{"roomId": 5, "roomName": "Bedroom"}])
-    segs = _parse_segments(raw)
+    segs = parse_room_information(raw)
     assert len(segs) == 1
     assert segs[0].id == "5"
     assert segs[0].name == "Bedroom"
@@ -271,7 +271,7 @@ def test_parse_segments_alt_key_names():
 def test_parse_segments_warns_when_all_entries_skipped():
     # Every room is missing a name -> no segments -> warning path.
     raw = json.dumps([{"id": 1}, {"id": 2}])
-    assert _parse_segments(raw) == []
+    assert parse_room_information(raw) == []
 
 
 def test_parse_segments_s20_table_format():
@@ -298,7 +298,7 @@ def test_parse_segments_s20_table_format():
             ],
         }
     )
-    segs = _parse_segments(raw)
+    segs = parse_room_information(raw)
     assert [(s.id, s.name) for s in segs] == [
         ("3", "Living room"),
         ("4", "Kitchen"),
@@ -317,13 +317,13 @@ def test_parse_segments_s20_table_format_skips_unnamed():
             ],
         }
     )
-    assert _parse_segments(raw) == []
+    assert parse_room_information(raw) == []
 
 
 def test_parse_segments_room_attrs_without_header_row_is_noop():
     # A matrix whose first row isn't a string header shouldn't crash.
     raw = json.dumps({"room_attrs": [[1, 2, 3], [4, 5, 6]]})
-    assert _parse_segments(raw) == []
+    assert parse_room_information(raw) == []
 
 
 async def test_async_get_segments_via_entity(hass, setup_integration):

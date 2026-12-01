@@ -378,6 +378,48 @@ clean rooms with `vacuum.clean_area`.
 The Map entity also has a `calibration` attribute with the raw map geometry,
 for other cards.
 
+### Room outlines
+
+The Map entity's `rooms` attribute gives the footprint of every room on the
+map, so a card or app can tell which room a tap lands in:
+
+```yaml
+rooms:
+  - id: "4"
+    name: 客厅
+    outline: [[-5249, 2201], [-1749, 2201], [-1749, 5401], [-5249, 5401]]
+    outlines:
+      - [[-5249, 2201], [-1749, 2201], [-1749, 5401], [-5249, 5401]]
+```
+
+- `id` is the room id that room cleaning, `vacuum.clean_area` and the HA area
+  mapping use.
+- `name` is the room's name from the vacuum: from the map on the X20+, from the
+  room-information property on the other models. It is empty when the vacuum
+  has none.
+- `outlines` lists every separate piece of the room, largest first, and
+  `outline` repeats the largest. A room split by a wall or a door into parts
+  that do not touch has more than one.
+- Each polygon is a list of `[x, y]` corners in the vacuum's millimetre
+  coordinates, the same frame as the `vacuum` points of `calibration_points`.
+  The polygons run counter-clockwise with the y axis pointing up, and the first
+  corner is not repeated at the end.
+- Edges are horizontal or vertical: they follow the map's grid cells
+  (`calibration.resolution` millimetres each, usually 50).
+  Holes inside a room (furniture, an island of wall) are left out, and pieces
+  smaller than four cells are dropped.
+
+To hit-test a tap, turn its pixel into millimetres with the three
+`calibration_points` and test it against each polygon. The outlines are
+traced each time the map is redrawn and kept with the cached map, so they are
+still there after a restart. Like the calibration, `rooms` is not written to
+the recorder.
+
+On the Xiaomi map format a room's grid cells hold the room id itself; this
+was checked against a 6 Max map, whose five room colours sit on exactly the
+ids 4 to 8 its room information lists. On the X20+ they hold the Dreame
+segment id plus 2, as the SDK's decoder writes them.
+
 ## How it works
 
 Home Assistant reads the vacuum's state over your local network every 30

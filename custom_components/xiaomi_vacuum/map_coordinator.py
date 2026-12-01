@@ -14,6 +14,7 @@ from xiaomi_vacuum_sdk import MapRenderer, RenderOptions
 
 from .cloud import XiaomiCloudAuthError
 from .const import DOMAIN, LOGGER
+from .room_outline import room_outlines
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from .data import (
         MapCalibration,
         MapRoom,
+        MapRoomOutline,
         RenderedMap,
         XiaomiVacuumConfigEntry,
     )
@@ -37,6 +39,7 @@ class _StoredMap(TypedDict):
     png_b64: str
     calibration: NotRequired[MapCalibration]
     rooms: NotRequired[list[MapRoom]]
+    room_outlines: NotRequired[list[MapRoomOutline]]
 
 
 class XiaomiVacuumMapCoordinator(DataUpdateCoordinator["RenderedMap | None"]):
@@ -87,6 +90,7 @@ class XiaomiVacuumMapCoordinator(DataUpdateCoordinator["RenderedMap | None"]):
                 "png": png,
                 "calibration": stored.get("calibration"),
                 "rooms": stored.get("rooms", []),
+                "room_outlines": stored.get("room_outlines", []),
             }
         )
 
@@ -131,6 +135,8 @@ class XiaomiVacuumMapCoordinator(DataUpdateCoordinator["RenderedMap | None"]):
             stored["calibration"] = rendered["calibration"]
         if rooms := rendered.get("rooms"):
             stored["rooms"] = rooms
+        if outlines := rendered.get("room_outlines"):
+            stored["room_outlines"] = outlines
         await self._store.async_save(stored)
         return rendered
 
@@ -143,7 +149,8 @@ class XiaomiVacuumMapCoordinator(DataUpdateCoordinator["RenderedMap | None"]):
         ``render_map`` parses the blob once and returns the projection it drew
         with, so the stored calibration describes the served PNG exactly.
         """
-        rendered = self._state_coordinator.spec.map_format.render(
+        map_format = self._state_coordinator.spec.map_format
+        rendered = map_format.render(
             self._renderer, raw, model=model, device_id=device_id
         )
         if rendered is None:
@@ -163,7 +170,14 @@ class XiaomiVacuumMapCoordinator(DataUpdateCoordinator["RenderedMap | None"]):
             {"id": str(segment.id), "name": segment.name}
             for segment in rendered.map_data.segments
         ]
-        return {"png": rendered.png, "calibration": calibration, "rooms": rooms}
+        return {
+            "png": rendered.png,
+            "calibration": calibration,
+            "rooms": rooms,
+            "room_outlines": room_outlines(
+                rendered.map_data, map_format.room_pixel_offset
+            ),
+        }
 
     @staticmethod
     def _extract_obj_name(raw_field: str | None) -> str | None:

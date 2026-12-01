@@ -9,12 +9,13 @@ from homeassistant.components.image import ImageEntity
 from xiaomi_vacuum_sdk import CoordinateSystem
 
 from ..entity import XiaomiVacuumEntity  # noqa: TID252
+from ..room_information import parse_room_information  # noqa: TID252
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
     from ..coordinator import XiaomiVacuumDataUpdateCoordinator  # noqa: TID252
-    from ..data import MapCalibration  # noqa: TID252
+    from ..data import MapCalibration, MapRoomOutline, Outline  # noqa: TID252
     from ..map_coordinator import XiaomiVacuumMapCoordinator  # noqa: TID252
 
 
@@ -32,11 +33,27 @@ class CalibrationPoint(TypedDict):
     map: _Point
 
 
+class MapRoomAttribute(TypedDict):
+    """
+    One room's footprint, for hit-testing a tap on the map.
+
+    ``id`` is the id room cleaning and the HA area mapping use; ``outline``
+    is the largest piece and ``outlines`` every piece, largest first, each
+    a polygon of ``[x, y]`` device millimetres.
+    """
+
+    id: str
+    name: str
+    outline: Outline
+    outlines: list[Outline]
+
+
 class _MapAttributes(TypedDict):
     """Attributes letting a map card translate clicks into device coordinates."""
 
     calibration_points: list[CalibrationPoint] | None
     calibration: MapCalibration | None
+    rooms: list[MapRoomAttribute]
 
 
 class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
@@ -45,7 +62,7 @@ class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
     _attr_translation_key = "map"
     _attr_content_type = "image/png"
     # Static geometry of the served PNG, not history worth recording.
-    _unrecorded_attributes = frozenset({"calibration", "calibration_points"})
+    _unrecorded_attributes = frozenset({"calibration", "calibration_points", "rooms"})
 
     def __init__(
         self,
@@ -59,6 +76,9 @@ class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
         self._map_coordinator = map_coordinator
         self._last_image: bytes | None = None
         self._last_calibration: MapCalibration | None = None
+        self._last_outlines: list[MapRoomOutline] = []
+        self._room_information_raw: str | None = None
+        self._room_information_names: dict[str, str] = {}
         self._attr_image_last_updated = datetime.now(UTC)
 
     @property
@@ -86,7 +106,41 @@ class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
                 calibration_points(calibration) if calibration is not None else None
             ),
             "calibration": calibration,
+            "rooms": self._rooms(),
         }
+
+    def _rooms(self) -> list[MapRoomAttribute]:
+        """Join the traced outlines with the names the vacuum gives its rooms."""
+        names = self._room_names()
+        return [
+            {
+                "id": room["id"],
+                "name": names.get(room["id"], ""),
+                "outline": room["outlines"][0],
+                "outlines": room["outlines"],
+            }
+            for room in self._last_outlines
+        ]
+
+    def _room_names(self) -> dict[str, str]:
+        """
+        Room names from the map (Dreame) or the room-information property.
+
+        The property is re-parsed only when it changes: attributes are built
+        on every state poll, and the parser warns on payloads it cannot read.
+        """
+        if self.coordinator.spec.map_format.carries_rooms:
+            rendered = self._map_coordinator.data
+            rooms = rendered.get("rooms", []) if rendered else []
+            return {room["id"]: room["name"] for room in rooms}
+        data = self.coordinator.data
+        raw = data.get("room_information") if data else None
+        if raw != self._room_information_raw:
+            self._room_information_raw = raw
+            self._room_information_names = {
+                segment.id: segment.name for segment in parse_room_information(raw)
+            }
+        return self._room_information_names
 
     async def async_added_to_hass(self) -> None:
         """Subscribe to the map coordinator for refresh on new map data."""
@@ -100,17 +154,19 @@ class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
 
     def _handle_new_map(self) -> None:
         rendered = self._map_coordinator.data
-        # The calibration is compared too: a cache written before calibration
-        # existed restores it as None, and the first poll can re-render the
-        # very same PNG — comparing only bytes would drop the calibration
-        # until the map itself next changes, which can take hours docked.
+        # The calibration and outlines are compared too: a cache written before
+        # they existed restores them empty, and the first poll can re-render
+        # the very same PNG — comparing only bytes would drop them until the
+        # map itself next changes, which can take hours docked.
         if rendered is None or (
             rendered["png"] == self._last_image
             and rendered["calibration"] == self._last_calibration
+            and rendered.get("room_outlines", []) == self._last_outlines
         ):
             return
         self._last_image = rendered["png"]
         self._last_calibration = rendered["calibration"]
+        self._last_outlines = rendered.get("room_outlines", [])
         self._attr_image_last_updated = datetime.now(UTC)
         self.async_write_ha_state()
 
@@ -120,6 +176,7 @@ class XiaomiVacuumMap(XiaomiVacuumEntity, ImageEntity):
         if rendered is not None:
             self._last_image = rendered["png"]
             self._last_calibration = rendered["calibration"]
+            self._last_outlines = rendered.get("room_outlines", [])
         return self._last_image
 
 

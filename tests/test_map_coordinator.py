@@ -28,7 +28,31 @@ def _cloud(map_bytes=b"BIN"):
     return cloud
 
 
-MAP_DATA = SimpleNamespace(width=115, height=241, segments=())
+def _pixels_with_one_room():
+    """An empty 115x241 grid with room 4 filling columns 1-3 of rows 1-2."""
+    pixels = bytearray(115 * 241)
+    for row in (1, 2):
+        for column in (1, 2, 3):
+            pixels[row * 115 + column] = 4
+    return bytes(pixels)
+
+
+MAP_DATA = SimpleNamespace(
+    width=115,
+    height=241,
+    origin_x=-2750.0,
+    origin_y=-7800.0,
+    resolution=50.0,
+    pixels=_pixels_with_one_room(),
+    segments=(),
+)
+
+ROOM_OUTLINES = [
+    {
+        "id": "4",
+        "outlines": [[[-2700, -7800], [-2550, -7800], [-2550, -7700], [-2700, -7700]]],
+    }
+]
 
 # The real projection the SDK renderer would have drawn with, so the
 # calibration the coordinator derives is checked against the genuine type.
@@ -52,9 +76,14 @@ CALIBRATION = {
 }
 
 
-def _rendered(png=b"FAKEPNG", calibration=CALIBRATION):
+def _rendered(png=b"FAKEPNG", calibration=CALIBRATION, room_outlines=None):
     # Xiaomi maps carry no rooms; theirs come from a property.
-    return {"png": png, "calibration": calibration, "rooms": []}
+    return {
+        "png": png,
+        "calibration": calibration,
+        "rooms": [],
+        "room_outlines": room_outlines or [],
+    }
 
 
 def _fake_renderer(coord, png=b"FAKEPNG", error=None):
@@ -88,13 +117,31 @@ async def test_update_persists_png_and_calibration_to_store(hass, hass_storage):
     cloud = _cloud()
     coord = XiaomiVacuumMapCoordinator(hass, cloud, _state_coord())
     _fake_renderer(coord)
-    assert await coord._async_update_data() == _rendered()
+    assert await coord._async_update_data() == _rendered(room_outlines=ROOM_OUTLINES)
 
     import base64
 
     stored = hass_storage["xiaomi_vacuum.map_test-entry"]["data"]
     assert base64.b64decode(stored["png_b64"]) == b"FAKEPNG"
     assert stored["calibration"] == CALIBRATION
+    assert stored["room_outlines"] == ROOM_OUTLINES
+
+
+async def test_async_load_cached_restores_room_outlines(hass, hass_storage):
+    import base64
+
+    hass_storage["xiaomi_vacuum.map_test-entry"] = {
+        "version": 1,
+        "key": "xiaomi_vacuum.map_test-entry",
+        "data": {
+            "png_b64": base64.b64encode(b"CACHEDPNG").decode(),
+            "calibration": CALIBRATION,
+            "room_outlines": ROOM_OUTLINES,
+        },
+    }
+    coord = XiaomiVacuumMapCoordinator(hass, _cloud(), _state_coord())
+    await coord.async_load_cached()
+    assert coord.data == _rendered(b"CACHEDPNG", room_outlines=ROOM_OUTLINES)
 
 
 async def test_async_load_cached_restores_png_and_calibration(hass, hass_storage):
@@ -185,7 +232,7 @@ async def test_update_returns_rendered_map_on_success(hass):
     coord = XiaomiVacuumMapCoordinator(hass, cloud, _state_coord())
     _fake_renderer(coord)
     result = await coord._async_update_data()
-    assert result == _rendered()
+    assert result == _rendered(room_outlines=ROOM_OUTLINES)
 
 
 async def test_update_retries_parse_after_failure_with_same_blob(hass):
@@ -258,7 +305,7 @@ def test_render_blob_parses_the_blob_once(hass):
     coord._renderer.render_map.assert_called_once_with(
         b"raw", model="xiaomi.vacuum.d109gl", device_id="1234"
     )
-    assert rendered == _rendered(b"P")
+    assert rendered == _rendered(b"P", room_outlines=ROOM_OUTLINES)
 
 
 def test_render_blob_calibration_describes_the_rendered_geometry(hass):
@@ -282,7 +329,7 @@ def test_render_blob_keeps_only_the_calibration_not_the_parsed_map(hass):
     coord = XiaomiVacuumMapCoordinator(hass, _cloud(), _state_coord())
     _fake_renderer(coord)
     rendered = coord._render_blob(b"raw", "xiaomi.vacuum.d109gl", "1")
-    assert set(rendered) == {"png", "calibration", "rooms"}
+    assert set(rendered) == {"png", "calibration", "rooms", "room_outlines"}
     assert set(rendered["calibration"]) == set(CALIBRATION)
 
 

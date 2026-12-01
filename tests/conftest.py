@@ -19,7 +19,15 @@ pytest_plugins = "pytest_homeassistant_custom_component"
 # with, so the coordinator derives its calibration from a realistic shape.
 RENDERED_MAP = SimpleNamespace(
     png=b"png-bytes",
-    map_data=SimpleNamespace(width=115, height=241, segments=()),
+    map_data=SimpleNamespace(
+        width=115,
+        height=241,
+        origin_x=-2750.0,
+        origin_y=-7800.0,
+        resolution=50.0,
+        pixels=bytes(115 * 241),
+        segments=(),
+    ),
     coordinates=CoordinateSystem(
         origin_x=-2750.0,
         origin_y=-7800.0,
@@ -421,8 +429,13 @@ def build_dreame_map(
     *,
     envelope: bool = True,
     key: str = "",
+    cell: int = 0,
 ) -> bytes:
-    """Build a Dreame cloud map blob with ``rooms`` as its ``seg_inf``."""
+    """
+    Build a Dreame cloud map blob with ``rooms`` as its ``seg_inf``.
+
+    Every cell of the 4x3 grid holds ``cell`` (a raw Dreame pixel byte).
+    """
     import base64
     import json
     import zlib
@@ -433,7 +446,7 @@ def build_dreame_map(
     header[19:21] = width.to_bytes(2, "little")
     header[21:23] = height.to_bytes(2, "little")
     trailer = b"" if rooms is None else json.dumps({"seg_inf": rooms}).encode()
-    frame = bytes(header) + bytes(width * height) + trailer
+    frame = bytes(header) + bytes([cell]) * (width * height) + trailer
     encoded = base64.b64encode(zlib.compress(frame)).decode()
     encoded = encoded.replace("/", "_").replace("+", "-").rstrip("=")
     if key:

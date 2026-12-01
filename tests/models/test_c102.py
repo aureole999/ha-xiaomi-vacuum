@@ -532,3 +532,20 @@ async def test_c102_without_a_fan_speed_table_does_not_offer_fan_speeds(
     features = _vacuum(hass).supported_features
     assert not features & VacuumEntityFeature.FAN_SPEED
     assert features & VacuumEntityFeature.START
+
+
+async def test_c102_map_rooms_carry_outlines_named_from_the_map(
+    hass, setup_integration_c102_with_cloud, mock_cloud, dreame_map, dreame_name
+):
+    """Dreame grid cells hold segment id + 2; the outline is keyed by the id."""
+    coordinator = setup_integration_c102_with_cloud.runtime_data.map_coordinator
+    mock_cloud.async_get_map_bytes.return_value = dreame_map(
+        {"1": {"name": dreame_name("Living room"), "type": 0}}, cell=1
+    )
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    # The whole 4x3 grid at 50 mm, origin 0, rows shifted as the SDK projects.
+    outline = [[0, -50], [200, -50], [200, 100], [0, 100]]
+    assert hass.states.get("image.x20_plus_map").attributes["rooms"] == [
+        {"id": "1", "name": "Living room", "outline": outline, "outlines": [outline]}
+    ]

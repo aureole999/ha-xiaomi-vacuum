@@ -17,6 +17,11 @@ class MapFormat(ABC):
     def carries_rooms(self) -> bool:
         """Whether the map lists the rooms, instead of the room-information property."""
 
+    @property
+    @abstractmethod
+    def room_pixel_offset(self) -> int:
+        """What the format adds to a room id to get its value in the map grid."""
+
     @abstractmethod
     def render(
         self, renderer: MapRenderer, raw: bytes, *, model: str, device_id: str

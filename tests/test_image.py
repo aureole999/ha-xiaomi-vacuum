@@ -229,4 +229,76 @@ async def test_image_calibration_attributes_are_not_recorded(
 ):
     """Static geometry would otherwise hit the recorder on every state write."""
     entity = hass.data["entity_components"]["image"].get_entity("image.vacuum_map")
-    assert entity._unrecorded_attributes >= {"calibration", "calibration_points"}
+    assert entity._unrecorded_attributes >= {
+        "calibration",
+        "calibration_points",
+        "rooms",
+    }
+
+
+OFFICE = [[0, 0], [100, 0], [100, 100], [0, 100]]
+LIVING_ROOM = [[100, 0], [300, 0], [300, 100], [100, 100]]
+LIVING_ROOM_ANNEX = [[400, 0], [450, 0], [450, 50], [400, 50]]
+
+
+async def test_image_exposes_room_outlines_named_from_room_information(
+    hass, setup_integration_with_cloud
+):
+    """Xiaomi maps carry no names: they come from the room-information property."""
+    coord = setup_integration_with_cloud.runtime_data.map_coordinator
+    rendered = _rendered(b"ROOMS")
+    rendered["room_outlines"] = [
+        {"id": "10", "outlines": [OFFICE]},
+        {"id": "28", "outlines": [LIVING_ROOM, LIVING_ROOM_ANNEX]},
+        # On the map but not in the property: kept, unnamed.
+        {"id": "31", "outlines": [OFFICE]},
+    ]
+    coord.async_set_updated_data(rendered)
+    await hass.async_block_till_done()
+    assert hass.states.get("image.vacuum_map").attributes["rooms"] == [
+        {"id": "10", "name": "Office", "outline": OFFICE, "outlines": [OFFICE]},
+        {
+            "id": "28",
+            "name": "Living room",
+            "outline": LIVING_ROOM,
+            "outlines": [LIVING_ROOM, LIVING_ROOM_ANNEX],
+        },
+        {"id": "31", "name": "", "outline": OFFICE, "outlines": [OFFICE]},
+    ]
+
+
+async def test_image_picks_up_outlines_that_arrive_with_the_same_png(
+    hass, setup_integration_with_cloud
+):
+    """A cache written before outlines existed must not hide them later."""
+    coord = setup_integration_with_cloud.runtime_data.map_coordinator
+    coord.async_set_updated_data(_rendered(b"SAME"))
+    await hass.async_block_till_done()
+    assert hass.states.get("image.vacuum_map").attributes["rooms"] == []
+    rendered = _rendered(b"SAME")
+    rendered["room_outlines"] = [{"id": "10", "outlines": [OFFICE]}]
+    coord.async_set_updated_data(rendered)
+    await hass.async_block_till_done()
+    assert [
+        room["id"] for room in hass.states.get("image.vacuum_map").attributes["rooms"]
+    ] == ["10"]
+
+
+async def test_image_rooms_follow_a_renamed_room(hass, setup_integration_with_cloud):
+    import json
+
+    entry = setup_integration_with_cloud
+    rendered = _rendered(b"RENAME")
+    rendered["room_outlines"] = [{"id": "10", "outlines": [OFFICE]}]
+    entry.runtime_data.map_coordinator.async_set_updated_data(rendered)
+    await hass.async_block_till_done()
+    state_coordinator = entry.runtime_data.coordinator
+    state_coordinator.async_set_updated_data(
+        {
+            **state_coordinator.data,
+            "room_information": json.dumps({"rooms": [{"id": 10, "name": "Study"}]}),
+        }
+    )
+    await hass.async_block_till_done()
+    [room] = hass.states.get("image.vacuum_map").attributes["rooms"]
+    assert room["name"] == "Study"

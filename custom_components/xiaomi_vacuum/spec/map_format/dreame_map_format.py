@@ -21,6 +21,16 @@ class DreameMapFormat(MapFormat):
         """The rooms come from the map's segment metadata."""
         return True
 
+    @property
+    def room_pixel_offset(self) -> int:
+        """
+        The decoder shifts segment ids 1-61 onto grid values 3-63.
+
+        Mirrors the SDK's private ``_ROOM_PIXEL_OFFSET`` in
+        ``dreame_map_decoder``: 1 and 2 are the plain floor values.
+        """
+        return 2
+
     def render(
         self,
         renderer: MapRenderer,

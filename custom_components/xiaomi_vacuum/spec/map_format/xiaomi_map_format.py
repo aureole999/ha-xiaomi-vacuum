@@ -21,6 +21,11 @@ class XiaomiMapFormat(MapFormat):
         """The rooms come from the room-information property."""
         return False
 
+    @property
+    def room_pixel_offset(self) -> int:
+        """A room's grid cells hold the room id itself."""
+        return 0
+
     def render(
         self, renderer: MapRenderer, raw: bytes, *, model: str, device_id: str
     ) -> RenderedMap | None:
