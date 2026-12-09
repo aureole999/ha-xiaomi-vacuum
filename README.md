@@ -57,6 +57,7 @@ To add it yourself, see [ADDING_A_MODEL.md](ADDING_A_MODEL.md).
 | Child lock, carpet boost, cleanup resumption, do not disturb     | No     | Yes (5) | Yes (5) | Yes     | Yes     | Yes     |
 | Voice volume                                                     | No     | Yes (5) | Yes (5) | Yes     | Yes     | Yes     |
 | Carpet cleanup preference                                        | No     | Yes (5) | Yes (5) | No      | Yes     | Yes     |
+| Sweep carpets first and worry-free clean mode                    | No     | No      | No      | No      | No      | Yes     |
 | Dock settings (mop washing, drying, automatic dust collection)   | No     | No      | No      | No      | Yes     | Yes     |
 
 1. The X20+ room list comes from the map in the Xiaomi cloud. Rooms you have
@@ -196,7 +197,9 @@ device page.
 | Mopping water output                                       | Select | Off (not on the X20+), Level 1, Level 2, Level 3. Configuration             | All                          |
 | Cleanup path                                               | Select | Quick, Standard, Deep. Configuration                                        | S40 Pro, S40C, X20 Max       |
 | Obstacle avoidance                                         | Select | Less collisions, High coverage. Configuration                               | S40 Pro, S40C, X20 Max       |
-| Carpet cleanup preference                                  | Select | Adaptive, Avoid, Ignore, Cross. Configuration                               | S40 Pro, S40C, X20 Max       |
+| Carpet cleanup preference                                  | Select | Adaptive, Avoid, Ignore, Cross. Configuration                               | S40 Pro, S40C, X20 Max, 6 Max |
+| Worry-free clean mode                                      | Select | Silent, Deep, Standard, Butler                                              | 6 Max                        |
+| Sweep carpets first                                        | Switch | Vacuum carpets before mopping. Configuration                                | 6 Max                        |
 | Child lock, Carpet boost, Do not disturb                   | Switch | Configuration                                                               | S40 Pro, S40C, X20+, X20 Max |
 | Cleanup resumption                                         | Switch | Resume an unfinished job after recharging. Configuration                    | S40 Pro, S40C, X20+, X20 Max |
 | Volume                                                     | Number | 0 to 100 %. Configuration                                                   | S40 Pro, S40C, X20+, X20 Max |

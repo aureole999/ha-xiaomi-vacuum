@@ -46,6 +46,7 @@ _VALUE_TABLES = {
     Property.MOP_WASH_TEMPERATURE: "mop_wash_temperatures",
     Property.DUST_COLLECTION_FREQUENCY: "dust_collection_frequencies",
     Property.CARPET_CLEANING_METHOD: "carpet_cleaning_methods",
+    Property.WORRY_FREE_CLEAN_MODE: "worry_free_clean_modes",
     Property.CHARGING_STATE: "charging_state_slugs",
 }
 

@@ -54,4 +54,6 @@ class Property(StrEnum):
     MOP_WASH_TEMPERATURE = "mop_wash_temperature"
     DUST_COLLECTION_FREQUENCY = "dust_collection_frequency"
     CARPET_CLEANING_METHOD = "carpet_cleaning_method"
+    SWEEP_CARPET_FIRST = "sweep_carpet_first"
+    WORRY_FREE_CLEAN_MODE = "worry_free_clean_mode"
     USER_DEFINE_SWEEP_CONFIG = "user_define_sweep_config"

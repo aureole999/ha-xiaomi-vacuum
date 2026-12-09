@@ -320,6 +320,15 @@
                     "ignore": "Ignorar",
                     "cross": "Cruzar"
                 }
+            },
+            "worry_free_clean_mode": {
+                "name": "Modo de limpieza inteligente",
+                "state": {
+                    "silent": "Silencioso",
+                    "deep": "Profundo",
+                    "standard": "Estándar",
+                    "butler": "Asistente"
+                }
             }
         },
         "switch": {
@@ -343,6 +352,9 @@
             },
             "auto_mop_drying": {
                 "name": "Secado automático de la mopa"
+            },
+            "sweep_carpet_first": {
+                "name": "Aspirar alfombras primero"
             }
         },
         "number": {

@@ -83,6 +83,9 @@
             },
             "carpet_cleaning_method": {
                 "default": "mdi:rug"
+            },
+            "worry_free_clean_mode": {
+                "default": "mdi:auto-fix"
             }
         },
         "button": {
@@ -135,6 +138,9 @@
             },
             "auto_mop_drying": {
                 "default": "mdi:heat-wave"
+            },
+            "sweep_carpet_first": {
+                "default": "mdi:rug"
             }
         },
         "number": {

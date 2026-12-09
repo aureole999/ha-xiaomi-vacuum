@@ -53,6 +53,7 @@ MAPPING_FIELDS: tuple[str, ...] = (
     "mop_wash_temperatures",
     "dust_collection_frequencies",
     "carpet_cleaning_methods",
+    "worry_free_clean_modes",
 )
 
 
@@ -82,6 +83,7 @@ class ModelSpec:
     mop_wash_temperatures: dict[str, int] = field(default_factory=dict)
     dust_collection_frequencies: dict[str, int] = field(default_factory=dict)
     carpet_cleaning_methods: dict[str, int] = field(default_factory=dict)
+    worry_free_clean_modes: dict[str, int] = field(default_factory=dict)
     # Fault codes this model publishes permanently for hardware it does not
     # have. The firmware image is shared across a product family, so a unit
     # sold with a reduced dock still runs the station checks and reports their

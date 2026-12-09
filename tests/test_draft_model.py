@@ -72,11 +72,22 @@ def test_x20_max_draft_holds_every_hand_written_address(draft_model):
         room_sweep["in_piid"],
     )
     assert result.status == dict(D109GL.status)
+    # Properties the X20 Max spec publishes at the same address as the 6 Max,
+    # not wired on D109GL yet until verified on a physical X20 Max.
+    d109_unwired_properties = {
+        Property.SWEEP_CARPET_FIRST,
+        Property.WORRY_FREE_CLEAN_MODE,
+    }
+    d109_unwired_tables = {"worry_free_clean_modes"}
     for table, values in result.value_tables.items():
+        if table in d109_unwired_tables:
+            continue
         assert values == dict(getattr(D109GL, table)), table
     # The latching Device Fault is dropped next to the live Fault Ids list.
     assert "fault" not in result.properties
-    assert set(result.properties) == set(D109GL.property_mapping)
+    assert set(result.properties) - d109_unwired_properties == set(
+        D109GL.property_mapping
+    )
     assert set(result.actions) == set(_hand_written_actions(D109GL))
 
 

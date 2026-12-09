@@ -320,6 +320,15 @@
                     "ignore": "Ignore",
                     "cross": "Cross"
                 }
+            },
+            "worry_free_clean_mode": {
+                "name": "Worry-free clean mode",
+                "state": {
+                    "silent": "Silent",
+                    "deep": "Deep",
+                    "standard": "Standard",
+                    "butler": "Butler"
+                }
             }
         },
         "switch": {
@@ -343,6 +352,9 @@
             },
             "auto_mop_drying": {
                 "name": "Auto mop drying"
+            },
+            "sweep_carpet_first": {
+                "name": "Sweep carpets first"
             }
         },
         "number": {

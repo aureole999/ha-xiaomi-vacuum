@@ -21,6 +21,15 @@ so the dock actions and settings are kept. It differs from the X20 Max in:
 - the room information (2/16) is a list of room objects under ``room_attrs``
   (``{"room_attrs": [{"id": 4, "room_name": "...", ...}, ...]}``), as a
   physical unit published it
+- ``sweep_carpet_first`` (2/78, bool) and ``worry_free_clean_mode`` (2/83,
+  uint8: silent / deep / standard / butler) are verified on a physical unit
+  (firmware 4.5.8_0492). When ``worry_free_clean_mode`` is set to ``butler``,
+  a generic ``start-sweep`` (2/1) launches AI Hosting (``clean_mode: 11``)
+  which overrides per-room settings automatically
+- when ``sweep_carpet_first`` is on, starting a clean publishes transient
+  prompt code ``100051`` ("Starting to vacuum carpets first...") in ``Fault
+  Ids`` (2/66) and clears it on its own; ``_NOTICE_FAULTS`` keeps it on the
+  error sensors without forcing ``ERROR``
 
 A physical unit honoured the direct room sweep on 30 November 2026: invoking
 2/16 with the room id ``"4"`` on 2/15 started a room clean, the clean type
@@ -48,6 +57,11 @@ _STATUS: dict[int, StatusSlug] = {
     24: StatusSlug.GO_CHARGE_IN_STATION_ASSISTING_CLEANING,
 }
 
+# Transient informational prompt published in `Fault Ids` when starting a clean
+# with sweep-carpet-first enabled ("Starting to vacuum carpets first..."),
+# observed on a physical 6 Max (firmware 4.5.8_0492). Clears on its own.
+_NOTICE_FAULTS = frozenset({100051})
+
 PV11GL = replace(
     D109GL,
     model="xiaomi.vacuum.pv11gl",
@@ -60,8 +74,17 @@ PV11GL = replace(
     property_mapping={
         **D109GL.property_mapping,
         Property.MOP_STATUS: {"siid": 2, "piid": 11, "boolean": True},
+        Property.SWEEP_CARPET_FIRST: {"siid": 2, "piid": 78, "boolean": True},
+        Property.WORRY_FREE_CLEAN_MODE: {"siid": 2, "piid": 83},
     },
     sweep_mop_types={
         name: value for name, value in D109GL.sweep_mop_types.items() if name != "mop"
     },
+    worry_free_clean_modes={
+        "silent": 0,
+        "deep": 1,
+        "standard": 2,
+        "butler": 3,
+    },
+    notice_fault_codes=_NOTICE_FAULTS,
 )

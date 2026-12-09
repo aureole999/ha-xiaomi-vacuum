@@ -59,3 +59,5 @@ class EntityKey(StrEnum):
     MOP_WASH_TEMPERATURE_SELECT = "mop_wash_temperature"
     DUST_COLLECTION_FREQUENCY_SELECT = "dust_collection_frequency"
     CARPET_CLEANING_METHOD_SELECT = "carpet_cleaning_method"
+    SWEEP_CARPET_FIRST_SWITCH = "sweep_carpet_first"
+    WORRY_FREE_CLEAN_MODE_SELECT = "worry_free_clean_mode"

@@ -17,6 +17,7 @@ from .mop_water_level import XiaomiVacuumMopWaterLevelSelect
 from .obstacle_avoidance import XiaomiVacuumObstacleAvoidanceSelect
 from .sweep_mop_type import XiaomiVacuumSweepMopTypeSelect
 from .sweep_route import XiaomiVacuumSweepRouteSelect
+from .worry_free_clean_mode import XiaomiVacuumWorryFreeCleanModeSelect
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -38,6 +39,7 @@ __all__ = [
     "XiaomiVacuumObstacleAvoidanceSelect",
     "XiaomiVacuumSweepMopTypeSelect",
     "XiaomiVacuumSweepRouteSelect",
+    "XiaomiVacuumWorryFreeCleanModeSelect",
 ]
 
 _SELECT_CLASSES: dict[EntityKey, type[XiaomiVacuumEntity]] = {
@@ -55,6 +57,7 @@ _SELECT_CLASSES: dict[EntityKey, type[XiaomiVacuumEntity]] = {
         XiaomiVacuumDustCollectionFrequencySelect
     ),
     EntityKey.CARPET_CLEANING_METHOD_SELECT: XiaomiVacuumCarpetCleaningMethodSelect,
+    EntityKey.WORRY_FREE_CLEAN_MODE_SELECT: XiaomiVacuumWorryFreeCleanModeSelect,
 }
 
 

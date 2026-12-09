@@ -70,22 +70,29 @@ def _authored_entity_keys() -> set[tuple[str, str]]:
     }
 
 
-async def _add_x20_plus(hass, make_miot_instance) -> None:
-    """Set up an X20+ next to the X20 Max, adding its Dreame-only entities."""
+async def _add_model(hass, make_miot_instance, model: str) -> None:
+    """Set up an extra model next to the X20 Max to cover model-specific entities."""
     from unittest.mock import patch
 
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
     from custom_components.xiaomi_vacuum.const import CONF_HOST, CONF_NAME, CONF_TOKEN
 
+    from .conftest import MODEL_FIXTURES
+
+    fixture = MODEL_FIXTURES[model]
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={CONF_HOST: "192.168.1.53", CONF_TOKEN: "0" * 32, CONF_NAME: "X20 Plus"},
-        unique_id="AA:BB:CC:DD:EE:03",
+        data={
+            CONF_HOST: fixture["host"],
+            CONF_TOKEN: "0" * 32,
+            CONF_NAME: fixture["name"],
+        },
+        unique_id=fixture["mac"],
     )
     entry.add_to_hass(hass)
     with patch("custom_components.xiaomi_vacuum.api.client.MiotClient") as cls:
-        cls.return_value = make_miot_instance("xiaomi.vacuum.c102gl")
+        cls.return_value = make_miot_instance(model)
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -109,7 +116,8 @@ async def test_entity_translation_keys_and_authored_names_agree(
     """
     from homeassistant.helpers import entity_registry as er
 
-    await _add_x20_plus(hass, make_miot_instance)
+    await _add_model(hass, make_miot_instance, "xiaomi.vacuum.c102gl")
+    await _add_model(hass, make_miot_instance, "xiaomi.vacuum.pv11gl")
 
     registry = er.async_get(hass)
     requested = {

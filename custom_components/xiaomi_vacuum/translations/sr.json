@@ -320,6 +320,15 @@
                     "ignore": "Занемари",
                     "cross": "Пређи преко"
                 }
+            },
+            "worry_free_clean_mode": {
+                "name": "Паметни режим чишћења",
+                "state": {
+                    "silent": "Тихи",
+                    "deep": "Дубински",
+                    "standard": "Стандардни",
+                    "butler": "Асистент"
+                }
             }
         },
         "switch": {
@@ -343,6 +352,9 @@
             },
             "auto_mop_drying": {
                 "name": "Аутоматско сушење мопа"
+            },
+            "sweep_carpet_first": {
+                "name": "Прво усисај тепихе"
             }
         },
         "number": {

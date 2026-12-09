@@ -90,6 +90,8 @@ class VacuumState(TypedDict):
     mop_wash_temperature: NotRequired[int | None]
     dust_collection_frequency: NotRequired[int | None]
     carpet_cleaning_method: NotRequired[int | None]
+    sweep_carpet_first: NotRequired[bool | None]
+    worry_free_clean_mode: NotRequired[int | None]
     # Live fault payload: a JSON fault-ids list (X20 Max) or a plain code (S20+).
     fault_ids: NotRequired[str | None]
     fault: NotRequired[int | None]

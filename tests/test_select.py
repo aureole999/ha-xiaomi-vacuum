@@ -204,6 +204,7 @@ def test_every_select_has_an_authored_icon():
         "mop_wash_temperature",
         "dust_collection_frequency",
         "carpet_cleaning_method",
+        "worry_free_clean_mode",
     }
     assert set(select_icons) == expected_keys
     assert all(entry["default"].startswith("mdi:") for entry in select_icons.values())

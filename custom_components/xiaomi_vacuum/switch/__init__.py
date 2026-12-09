@@ -12,6 +12,7 @@ from .child_lock import XiaomiVacuumChildLockSwitch
 from .do_not_disturb import XiaomiVacuumDoNotDisturbSwitch
 from .mop_wash import XiaomiVacuumMopWashSwitch
 from .resume_after_charge import XiaomiVacuumResumeAfterChargeSwitch
+from .sweep_carpet_first import XiaomiVacuumSweepCarpetFirstSwitch
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -28,6 +29,7 @@ __all__ = [
     "XiaomiVacuumDoNotDisturbSwitch",
     "XiaomiVacuumMopWashSwitch",
     "XiaomiVacuumResumeAfterChargeSwitch",
+    "XiaomiVacuumSweepCarpetFirstSwitch",
 ]
 
 _SWITCH_CLASSES: dict[EntityKey, type[XiaomiVacuumEntity]] = {
@@ -38,6 +40,7 @@ _SWITCH_CLASSES: dict[EntityKey, type[XiaomiVacuumEntity]] = {
     EntityKey.MOP_WASH_SWITCH: XiaomiVacuumMopWashSwitch,
     EntityKey.AUTO_DUST_COLLECTION_SWITCH: XiaomiVacuumAutoDustCollectionSwitch,
     EntityKey.AUTO_MOP_DRYING_SWITCH: XiaomiVacuumAutoMopDryingSwitch,
+    EntityKey.SWEEP_CARPET_FIRST_SWITCH: XiaomiVacuumSweepCarpetFirstSwitch,
 }
 
 

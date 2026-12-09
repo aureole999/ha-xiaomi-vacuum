@@ -82,3 +82,67 @@ async def test_pv11_clean_segments_uses_the_direct_room_sweep(hass, setup_model)
     device.call_action.assert_any_call(
         ActionAddress(siid=2, aiid=16), [{"piid": 15, "value": "4,5"}]
     )
+
+
+async def test_pv11_worry_free_clean_mode_select(hass, setup_model):
+    from homeassistant.helpers.entity_registry import async_get
+    from xiaomi_vacuum_sdk import PropertyAddress
+
+    _entry, device = await setup_model(_MODEL)
+    entity_id = "select.6_max_worry_free_clean_mode"
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "standard"
+    assert state.attributes["options"] == ["silent", "deep", "standard", "butler"]
+    assert async_get(hass).async_get(entity_id).entity_category is None
+
+    device.set_property.reset_mock()
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": entity_id, "option": "butler"},
+        blocking=True,
+    )
+    device.set_property.assert_called_once_with(PropertyAddress(siid=2, piid=83), 3)
+    assert hass.states.get(entity_id).state == "butler"
+
+
+async def test_pv11_sweep_carpet_first_switch(hass, setup_model):
+    from homeassistant.const import EntityCategory
+    from homeassistant.helpers.entity_registry import async_get
+    from xiaomi_vacuum_sdk import PropertyAddress
+
+    _entry, device = await setup_model(_MODEL)
+    entity_id = "switch.6_max_sweep_carpets_first"
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "on"
+    assert async_get(hass).async_get(entity_id).entity_category is EntityCategory.CONFIG
+
+    device.set_property.reset_mock()
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": entity_id}, blocking=True
+    )
+    device.set_property.assert_called_once()
+    assert device.set_property.call_args.args == (
+        PropertyAddress(siid=2, piid=78),
+        False,
+    )
+    assert hass.states.get(entity_id).state == "off"
+
+
+async def test_pv11_carpet_first_notice_does_not_force_error(hass, setup_model):
+    """Prompt 100051 shows on the error sensors without forcing vacuum ERROR."""
+    entry, _device = await setup_model(_MODEL)
+    coord = entry.runtime_data.coordinator
+    coord.async_set_updated_data(
+        {
+            **coord.data,
+            "status": 4,
+            "fault": 100051,
+            "raw_fault_codes": [100051],
+        }
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("vacuum.6_max").state == VacuumActivity.CLEANING
+    assert hass.states.get("sensor.6_max_error_code").state == "100051"

@@ -266,6 +266,15 @@
                     "ignore": "Игнорировать",
                     "cross": "Проезжать"
                 }
+            },
+            "worry_free_clean_mode": {
+                "name": "Умный режим уборки",
+                "state": {
+                    "silent": "Тихий",
+                    "deep": "Глубокий",
+                    "standard": "Стандартный",
+                    "butler": "Помощник"
+                }
             }
         },
         "switch": {
@@ -275,7 +284,8 @@
             "do_not_disturb": {"name": "Не беспокоить"},
             "mop_wash": {"name": "Автоочистка швабры"},
             "auto_dust_collection": {"name": "Автоматический сбор пыли"},
-            "auto_mop_drying": {"name": "Автосушка швабры"}
+            "auto_mop_drying": {"name": "Автосушка швабры"},
+            "sweep_carpet_first": {"name": "Сначала пылесосить ковры"}
         },
         "number": {
             "volume": {"name": "Громкость"},

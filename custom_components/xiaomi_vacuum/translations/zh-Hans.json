@@ -320,6 +320,15 @@
                     "ignore": "忽略",
                     "cross": "越过"
                 }
+            },
+            "worry_free_clean_mode": {
+                "name": "省心清洁模式",
+                "state": {
+                    "silent": "静音",
+                    "deep": "深度",
+                    "standard": "标准",
+                    "butler": "管家"
+                }
             }
         },
         "switch": {
@@ -343,6 +352,9 @@
             },
             "auto_mop_drying": {
                 "name": "自动烘干拖布"
+            },
+            "sweep_carpet_first": {
+                "name": "先扫地毯"
             }
         },
         "number": {

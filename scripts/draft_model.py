@@ -131,6 +131,8 @@ _PROPERTIES: dict[tuple[str, str], Property] = {
     ("vacuum", "wash-mop-water-temperature"): Property.MOP_WASH_TEMPERATURE,
     ("vacuum", "dust-arrest-frequency"): Property.DUST_COLLECTION_FREQUENCY,
     ("vacuum", "carpet-cleaning-method"): Property.CARPET_CLEANING_METHOD,
+    ("vacuum", "sweep-carpet-first"): Property.SWEEP_CARPET_FIRST,
+    ("vacuum", "worry-free-clean-mode"): Property.WORRY_FREE_CLEAN_MODE,
     ("battery", "battery-level"): Property.BATTERY_LEVEL,
     ("battery", "charging-state"): Property.CHARGING_STATE,
     ("mop", "mop-life-level"): Property.MOP_LIFE,
@@ -213,6 +215,7 @@ _VALUE_TABLES: dict[Property, str] = {
     Property.MOP_WASH_TEMPERATURE: "mop_wash_temperatures",
     Property.DUST_COLLECTION_FREQUENCY: "dust_collection_frequencies",
     Property.CARPET_CLEANING_METHOD: "carpet_cleaning_methods",
+    Property.WORRY_FREE_CLEAN_MODE: "worry_free_clean_modes",
 }
 
 #: Where each value table's slugs are translated in ``translations/en.json``.
@@ -230,6 +233,7 @@ _TABLE_TRANSLATIONS: dict[str, tuple[str, ...]] = {
     "mop_wash_temperatures": ("select", "mop_wash_temperature"),
     "dust_collection_frequencies": ("select", "dust_collection_frequency"),
     "carpet_cleaning_methods": ("select", "carpet_cleaning_method"),
+    "worry_free_clean_modes": ("select", "worry_free_clean_mode"),
 }
 
 #: Status descriptions other models publish for an existing slug.
@@ -250,6 +254,11 @@ _VALUE_SYNONYMS: dict[str, dict[str, str]] = {
     "mop_wash_temperatures": {"ordinary_temperature": "normal"},
     "dust_collection_frequencies": {"triple": "three_times"},
     "carpet_cleaning_methods": {"self_adaption": "adaptive", "span": "cross"},
+    "worry_free_clean_modes": {
+        "silent_clean": "silent",
+        "deep_clean": "deep",
+        "general": "standard",
+    },
 }
 
 #: Dock actions a spec template can list for hardware the retail unit lacks.

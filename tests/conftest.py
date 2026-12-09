@@ -200,6 +200,8 @@ _SAMPLE_STATE_PV11: dict[str, Any] = {
     **SAMPLE_STATE,
     "status": 24,
     "sweep_mop_type": 3,
+    "sweep_carpet_first": True,
+    "worry_free_clean_mode": 2,
     "room_information": (
         '{"room_attrs":[{"id":4,"room_name":"客厅","fan_level":2,'
         '"water_level":1,"clean_mode":3,"clean_times":1,"on":true},'
