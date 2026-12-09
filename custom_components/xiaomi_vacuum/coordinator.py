@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -45,6 +46,25 @@ class XiaomiVacuumDataUpdateCoordinator(DataUpdateCoordinator[VacuumState]):
         # Set after the cloud session resolves (see __init__.py); when present,
         # we enrich a non-zero fault code with its localized text.
         self.cloud: XiaomiCloud | None = None
+        self._pending_refresh_task: asyncio.Task[None] | None = None
+
+    def schedule_refresh(self, delay: float = 5.0) -> None:
+        """Schedule a post-command refresh, cancelling any earlier pending one."""
+        if (
+            self._pending_refresh_task is not None
+            and not self._pending_refresh_task.done()
+        ):
+            self._pending_refresh_task.cancel()
+
+        async def _later() -> None:
+            await asyncio.sleep(delay)
+            await self.async_refresh()
+
+        # Tied to the config entry so an unload/reload inside the delay window
+        # cancels the task instead of refreshing a torn-down coordinator.
+        self._pending_refresh_task = self.config_entry.async_create_background_task(
+            self.hass, _later(), f"{DOMAIN}_post_command_refresh"
+        )
 
     @property
     def spec(self) -> ModelSpec:

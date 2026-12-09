@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 from custom_components.xiaomi_vacuum.entity import XiaomiVacuumEntity
 
@@ -71,14 +71,9 @@ def test_patch_state_merges_into_coordinator_data():
     coord.async_set_updated_data.assert_called_once_with({"a": 1, "b": 99, "c": 3})
 
 
-async def test_schedule_refresh_triggers_coordinator_refresh(hass):
+async def test_schedule_refresh_delegates_to_coordinator(hass):
     coord = _coord()
-    coord.async_refresh = AsyncMock(return_value=None)
-    coord.config_entry.async_create_background_task = lambda hass, coro, name: (
-        hass.async_create_background_task(coro, name)
-    )
     e = XiaomiVacuumEntity(coordinator=coord)
     e.hass = hass
-    e._schedule_refresh(delay=0)
-    await hass.async_block_till_done()
-    coord.async_refresh.assert_awaited_once()
+    e._schedule_refresh(delay=2.5)
+    coord.schedule_refresh.assert_called_once_with(2.5)

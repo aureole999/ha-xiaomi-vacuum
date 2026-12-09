@@ -269,3 +269,34 @@ async def test_b108_simple_fault_reports_nonzero_code(hass):
     coord = _coord_with_client(hass, client, spec=B108GL)
     result = await coord._async_update_data()
     assert result["fault"] == 210009
+
+
+async def test_schedule_refresh_triggers_coordinator_refresh(hass):
+    entry = _fake_entry()
+    entry.async_create_background_task = lambda h, coro, name: (
+        h.async_create_background_task(coro, name)
+    )
+    coord = XiaomiVacuumDataUpdateCoordinator(hass=hass, config_entry=entry)
+    coord.async_refresh = AsyncMock(return_value=None)
+    coord.schedule_refresh(delay=0)
+    await hass.async_block_till_done()
+    coord.async_refresh.assert_awaited_once()
+
+
+async def test_schedule_refresh_cancels_previous_pending_task(hass):
+    """A second command cancels an earlier refresh so it cannot overwrite state."""
+    entry = _fake_entry()
+    entry.async_create_background_task = lambda h, coro, name: (
+        h.async_create_background_task(coro, name)
+    )
+    coord = XiaomiVacuumDataUpdateCoordinator(hass=hass, config_entry=entry)
+    coord.async_refresh = AsyncMock(return_value=None)
+    coord.schedule_refresh(delay=60)
+    first_task = coord._pending_refresh_task
+    assert first_task is not None
+    assert not first_task.done()
+
+    coord.schedule_refresh(delay=0)
+    await hass.async_block_till_done()
+    assert first_task.cancelled()
+    coord.async_refresh.assert_awaited_once()

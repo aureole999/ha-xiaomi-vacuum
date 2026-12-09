@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import TYPE_CHECKING, cast
 
 from homeassistant.helpers.device_registry import (
@@ -51,13 +50,4 @@ class XiaomiVacuumEntity(CoordinatorEntity[XiaomiVacuumDataUpdateCoordinator]):
 
     def _schedule_refresh(self, delay: float = 5.0) -> None:
         """Background refresh after delay; device takes ~1-2s to reflect commands."""
-
-        async def _later() -> None:
-            await asyncio.sleep(delay)
-            await self.coordinator.async_refresh()
-
-        # Tied to the config entry so an unload/reload inside the delay window
-        # cancels the task instead of refreshing a torn-down coordinator.
-        self.coordinator.config_entry.async_create_background_task(
-            self.hass, _later(), f"{DOMAIN}_post_command_refresh"
-        )
+        self.coordinator.schedule_refresh(delay)
