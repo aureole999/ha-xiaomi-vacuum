@@ -429,12 +429,13 @@ Home Assistant reads the vacuum's state over your local network every 30
 seconds. When you send a command, the change shows right away and Home
 Assistant checks the vacuum again about 5 seconds later.
 
-The map is downloaded from the Xiaomi cloud every 60 seconds and kept across
-restarts, so it still shows while the vacuum is offline. The text of a new
-fault is also read from the Xiaomi cloud, in the language of your Xiaomi
-account. On the S20+, room cleaning goes through the Xiaomi cloud, which is
-more reliable for that command, and falls back to the local network if the
-cloud is not available.
+The map is downloaded from the Xiaomi cloud every 60 seconds, and every 15
+seconds while the vacuum is cleaning, so the map follows the vacuum during a
+job. It is kept across restarts, so it still shows while the vacuum is
+offline. The text of a new fault is also read from the Xiaomi cloud, in the
+language of your Xiaomi account. On the S20+, room cleaning goes through the
+Xiaomi cloud, which is more reliable for that command, and falls back to the
+local network if the cloud is not available.
 
 The Xiaomi sign-in expires after a few weeks. Home Assistant renews it on its
 own and only asks you to scan a new QR code when Xiaomi refuses to renew it.

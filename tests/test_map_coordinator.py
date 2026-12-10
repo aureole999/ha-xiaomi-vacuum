@@ -8,10 +8,11 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from xiaomi_vacuum_sdk import CoordinateSystem, RenderOptions
 
 from custom_components.xiaomi_vacuum.map_coordinator import (
+    MAP_CLEANING_UPDATE_INTERVAL,
     MAP_UPDATE_INTERVAL,
     XiaomiVacuumMapCoordinator,
 )
-from custom_components.xiaomi_vacuum.spec import D109GL
+from custom_components.xiaomi_vacuum.spec import C102GL, D109GL, MODELS
 
 
 def _state_coord(map_obj_name="0/abc"):
@@ -350,3 +351,92 @@ def test_render_blob_propagates_decrypt_errors(hass):
     _fake_renderer(coord, error=MapDecryptError("bad key"))
     with pytest.raises(MapDecryptError):
         coord._render_blob(b"raw", "xiaomi.vacuum.d109gl", "1")
+
+
+# X20 Max status codes: 4 Sweeping (job underway), 9 Charged (job finished),
+# 7 GoWash (reported both mid-job and after it).
+SWEEPING, CHARGED, GO_WASH = 4, 9, 7
+
+
+def _following_coordinator(hass):
+    sc = _state_coord()
+    coord = XiaomiVacuumMapCoordinator(hass, _cloud(), sc)
+    # The refresh is handed to the (mocked) entry as a background task.
+    coord.async_request_refresh = MagicMock()
+    coord.config_entry = MagicMock()
+    return coord, sc
+
+
+def test_cleaning_update_interval_is_15s():
+    from datetime import timedelta
+
+    assert timedelta(seconds=15) == MAP_CLEANING_UPDATE_INTERVAL
+
+
+async def test_job_start_polls_faster_and_fetches_the_map(hass):
+    coord, sc = _following_coordinator(hass)
+    sc.data = {"status": SWEEPING}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_CLEANING_UPDATE_INTERVAL
+    coord.config_entry.async_create_background_task.assert_called_once()
+
+
+async def test_job_end_restores_the_idle_cadence(hass):
+    coord, sc = _following_coordinator(hass)
+    sc.data = {"status": SWEEPING}
+    coord.async_follow_cleaning_job()
+    sc.data = {"status": CHARGED}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_UPDATE_INTERVAL
+    assert coord.config_entry.async_create_background_task.call_count == 2
+
+
+async def test_unchanged_job_state_schedules_nothing(hass):
+    coord, sc = _following_coordinator(hass)
+    sc.data = {"status": CHARGED}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_UPDATE_INTERVAL
+    coord.config_entry.async_create_background_task.assert_not_called()
+
+
+@pytest.mark.parametrize("data", [None, {"status": GO_WASH}, {"status": None}])
+async def test_inconclusive_state_keeps_the_current_cadence(hass, data):
+    coord, sc = _following_coordinator(hass)
+    sc.data = {"status": SWEEPING}
+    coord.async_follow_cleaning_job()
+    sc.data = data
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_CLEANING_UPDATE_INTERVAL
+    coord.config_entry.async_create_background_task.assert_called_once()
+
+
+def _status_with_signal(spec, signal):
+    return next(
+        code for code, job in spec.cleaning_job_signals.items() if job is signal
+    )
+
+
+@pytest.mark.parametrize("model", sorted(MODELS))
+async def test_every_model_follows_its_cleaning_job(hass, model):
+    from custom_components.xiaomi_vacuum.spec import CleaningJobSignal
+
+    coord, sc = _following_coordinator(hass)
+    sc.spec = MODELS[model]
+    sc.data = {"status": _status_with_signal(sc.spec, CleaningJobSignal.IN_PROGRESS)}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_CLEANING_UPDATE_INTERVAL
+    sc.data = {"status": _status_with_signal(sc.spec, CleaningJobSignal.FINISHED)}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_UPDATE_INTERVAL
+
+
+async def test_task_status_decides_the_cadence_on_models_that_publish_it(hass):
+    coord, sc = _following_coordinator(hass)
+    sc.spec = C102GL
+    # X20+ status 6 (charging) is reported both mid-job and after it.
+    sc.data = {"status": 6, "task_status": 1}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_CLEANING_UPDATE_INTERVAL
+    sc.data = {"status": 6, "task_status": 0}
+    coord.async_follow_cleaning_job()
+    assert coord.update_interval == MAP_UPDATE_INTERVAL
